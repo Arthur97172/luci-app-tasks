@@ -169,7 +169,7 @@ return view.extend({
 		var m = new form.Map('tasks', '');
 
 		/* form.Map always renders its description above every card. The hint
-		 * belongs between the master switch and the device cards, so it is
+		 * belongs between the feature switch and the device cards, so it is
 		 * created here and placed into the rendered form instead. Saving
 		 * redraws the map contents, which is why placeHint() also runs after
 		 * every save. */
@@ -187,6 +187,19 @@ return view.extend({
 		this.map = m;
 		this.placeHint = placeHint;
 
+		/* Shown while the feature switch is off, so a disabled switch is
+		 * never mistaken for a broken rule. */
+		var switchWarn = E('div', { 'class': 'alert-message warning tasks-warning' },
+			_('Access control is disabled, so the devices are not restricted.'));
+
+		function updateSwitchWarn() {
+			switchWarn.hidden = uci.get('tasks', 'access', 'enabled') === '1';
+		}
+
+		this.updateSwitchWarn = updateSwitchWarn;
+
+		updateSwitchWarn();
+
 		/* --- Global switch --------------------------------------------- */
 		var s = m.section(form.NamedSection, 'access', 'access',
 			_('Access control'),
@@ -194,7 +207,7 @@ return view.extend({
 
 		var o = s.option(form.Flag, 'enabled', _('Enable access control'));
 		o.rmempty = false;
-		o.default = '0';
+		o.default = '1';
 
 		/* --- Device rules ---------------------------------------------- */
 		s = m.section(form.TypedSection, 'access_device', _('Devices'));
@@ -291,41 +304,58 @@ return view.extend({
 		o.depends('mode', 'period');
 
 		/* --- Enforcement status ---------------------------------------- */
-		var statusBody = E('div', { 'class': 'tasks-access-status-body' });
+		var stateDot = E('span', { 'class': 'tasks-dot tasks-dot--off' });
+		var stateText = E('span', {}, '');
+		var statusMeta = E('div', { 'class': 'tasks-panel-meta' });
+		var statusDevices = E('div', {});
+
+		function statusChip(text) {
+			return E('span', { 'class': 'tasks-chip' }, text);
+		}
 
 		function paintStatus(info) {
-			while (statusBody.firstChild)
-				statusBody.removeChild(statusBody.firstChild);
-
-			var label;
+			var label, dot;
 
 			switch (info.state) {
 			case 'active':
 				label = _('Access control is active.');
+				dot = 'tasks-dot--ok';
 				break;
 			case 'disabled':
 				label = _('Access control is disabled.');
+				dot = 'tasks-dot--off';
 				break;
 			case 'error':
 				label = _('Access control could not be applied.');
+				dot = 'tasks-dot--danger';
 				break;
 			case 'inactive':
 				label = _('The tasks service is not running.');
+				dot = 'tasks-dot--warn';
 				break;
 			default:
 				label = _('Not applied yet. Save and apply the page to write the rules.');
-				break;
+				dot = 'tasks-dot--off';
 			}
 
-			statusBody.appendChild(E('p', { 'class': 'tasks-status' }, [
-				E('span', {}, [ E('strong', {}, label) ]),
-				E('span', {}, _('Firewall backend: %s').format(info.backend || _('none'))),
-				E('span', {}, _('Blocked devices: %s').format(info.blocked || '0')),
-				E('span', {}, _('Last check: %s').format(info.checked || _('never')))
-			]));
+			stateDot.className = 'tasks-dot ' + dot;
+			stateText.textContent = label;
+
+			while (statusMeta.firstChild)
+				statusMeta.removeChild(statusMeta.firstChild);
+
+			statusMeta.appendChild(statusChip(
+				_('Firewall backend: %s').format(info.backend || _('none'))));
+			statusMeta.appendChild(statusChip(
+				_('Blocked devices: %s').format(info.blocked || '0')));
+			statusMeta.appendChild(statusChip(
+				_('Last check: %s').format(info.checked || _('never'))));
+
+			while (statusDevices.firstChild)
+				statusDevices.removeChild(statusDevices.firstChild);
 
 			if (info.devices.length) {
-				statusBody.appendChild(E('ul', { 'class': 'tasks-access-devices' },
+				statusDevices.appendChild(E('ul', { 'class': 'tasks-access-devices' },
 					info.devices.map(function(device) {
 						return E('li', {},
 							device.comment === device.target
@@ -334,28 +364,27 @@ return view.extend({
 					})));
 			}
 			else if (info.state === 'active') {
-				statusBody.appendChild(E('p', { 'class': 'tasks-status' },
+				statusDevices.appendChild(E('p', { 'class': 'tasks-access-empty' },
 					_('No device is blocked right now.')));
 			}
 		}
 
 		function refreshStatus() {
+			updateSwitchWarn();
+
 			return L.resolveDefault(fs.read(STATE), '').then(function(text) {
 				paintStatus(parseState(text));
 			});
 		}
 
-		var status = E('div', { 'class': 'cbi-section' }, [
-			E('h3', {}, _('Status')),
-			statusBody
+		var status = E('div', { 'class': 'cbi-section tasks-panel tasks-panel--status' }, [
+			E('div', { 'class': 'tasks-panel-head' }, [
+				E('h3', {}, _('Status'))
+			]),
+			E('div', { 'class': 'tasks-panel-state' }, [ stateDot, stateText ]),
+			statusMeta,
+			statusDevices
 		]);
-
-		var masterWarn = '';
-
-		if (uci.get('tasks', 'global', 'enabled') !== '1') {
-			masterWarn = E('div', { 'class': 'alert-message warning tasks-warning' },
-				_('The master switch is off, so access control will not run.'));
-		}
 
 		refreshStatus();
 		L.Poll.add(refreshStatus, 10);
@@ -363,17 +392,19 @@ return view.extend({
 		return m.render().then(function(formNode) {
 			placeHint();
 
-			return E('div', {}, [ status, masterWarn, formNode ]);
+			return E('div', {}, [ status, switchWarn, formNode ]);
 		});
 	},
 
 	/* Saving redraws the form contents, so the hint inserted between the
-	 * cards has to be put back afterwards. Reset redraws them too. */
+	 * cards has to be put back afterwards. Reset redraws them too. The switch
+	 * warning is refreshed from the just saved value for the same reason. */
 	handleSave: function(ev) {
 		var self = this;
 
 		return this.map.save().then(function() {
 			self.placeHint();
+			self.updateSwitchWarn();
 		});
 	},
 
@@ -382,6 +413,7 @@ return view.extend({
 
 		return this.map.reset().then(function() {
 			self.placeHint();
+			self.updateSwitchWarn();
 		});
 	},
 
@@ -417,6 +449,7 @@ return view.extend({
 
 		return this.map.save().then(function() {
 			self.placeHint();
+			self.updateSwitchWarn();
 			ui.changes.apply(mode == '0');
 		}, function(err) {
 			/* Validation failed, no commit will happen: drop the listener so
