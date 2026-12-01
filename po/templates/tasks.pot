@@ -475,9 +475,10 @@ msgstr ""
 #: htdocs/luci-static/resources/view/tasks/access.js
 msgid ""
 "Block internet access for selected devices outside their allowed "
-"time window. A blocked device can still reach the router itself. "
-"The rule is checked every minute; no cron syntax or shell command "
-"is needed."
+"time window. Start and end are inclusive; if both are equal the "
+"whole day is allowed. A blocked device can still reach the router "
+"itself. The rule is checked every minute; no cron syntax or shell "
+"command is needed."
 msgstr ""
 
 #: htdocs/luci-static/resources/view/tasks/access.js
@@ -486,9 +487,8 @@ msgstr ""
 
 #: htdocs/luci-static/resources/view/tasks/access.js
 msgid ""
-"When enabled, the devices below lose internet access outside their "
-"allowed window. Start and end are inclusive; if both are equal the "
-"whole day is allowed."
+"When disabled, the devices below are not restricted, but every "
+"rule is kept."
 msgstr ""
 
 #: htdocs/luci-static/resources/view/tasks/access.js

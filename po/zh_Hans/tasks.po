@@ -344,14 +344,14 @@ msgstr "每 5 秒自动更新。"
 msgid "Internet Access Control"
 msgstr "上网控制"
 
-msgid "Block internet access for selected devices outside their allowed time window. A blocked device can still reach the router itself. The rule is checked every minute; no cron syntax or shell command is needed."
-msgstr "在允许的时间段之外，禁止指定设备上网。被禁止的设备仍然可以访问路由器本身。规则每分钟检查一次，无需编写 cron 表达式或命令。"
+msgid "Block internet access for selected devices outside their allowed time window. Start and end are inclusive; if both are equal the whole day is allowed. A blocked device can still reach the router itself. The rule is checked every minute; no cron syntax or shell command is needed."
+msgstr "在允许的时间段之外，禁止指定设备上网。开始与结束时间均包含在内，两者相同时表示全天允许上网。被禁止的设备仍然可以访问路由器本身。规则每分钟检查一次，无需编写 cron 表达式或命令。"
 
 msgid "Access control"
 msgstr "上网控制"
 
-msgid "When enabled, the devices below lose internet access outside their allowed window. Start and end are inclusive; if both are equal the whole day is allowed."
-msgstr "启用后，下方设备在允许的时间段之外将无法上网。开始与结束时间均包含在内；两者相同时表示全天允许上网。"
+msgid "When disabled, the devices below are not restricted, but every rule is kept."
+msgstr "关闭后，下方设备的上网访问不受限制，但设备规则会保留。"
 
 msgid "Enable access control"
 msgstr "启用上网控制"

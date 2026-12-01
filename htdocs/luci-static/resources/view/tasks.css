@@ -152,6 +152,127 @@ body:has(.main-left) .cbi-value > .cbi-value-field > .cbi-checkbox > input[type=
 	}
 }
 
+/* --- Feature switch card ------------------------------------------------ */
+
+/* Each page has one form.Flag that switches the whole feature. In the stock
+ * row layout that flag is a checkbox lost at the start of a full-width card.
+ * The views add .tasks-switch-card to that section after rendering, which
+ * turns it into a compact card: the title keeps its own heading row, and the
+ * switch sits at the start of the explanation line below it. */
+.cbi-section.tasks-switch-card {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	grid-template-areas:
+		'title title'
+		'toggle descr';
+	align-items: center;
+	column-gap: 1rem;
+	row-gap: .5rem;
+	padding: .8rem var(--section-inset, 1rem);
+}
+
+.cbi-section.tasks-switch-card > h3 {
+	grid-area: title;
+	width: auto;
+	margin: 0;
+	padding: 0;
+	font-size: 1.0625rem;
+	line-height: 1.35;
+}
+
+.cbi-section.tasks-switch-card > .cbi-section-descr {
+	grid-area: descr;
+	margin: .15rem 0 0;
+	padding: 0;
+	font-size: .8125rem;
+	line-height: 1.5;
+}
+
+.cbi-section.tasks-switch-card > .cbi-section-node {
+	grid-area: toggle;
+	display: block;
+	width: auto;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+}
+
+.cbi-section.tasks-switch-card .cbi-value,
+.cbi-section.tasks-switch-card .cbi-value-field,
+.cbi-section.tasks-switch-card .cbi-checkbox {
+	display: block;
+	height: auto;
+	margin: 0;
+	padding: 0;
+}
+
+/* The option label repeats the card title ("Enable ..."). Keep it for
+ * assistive tech; the views copy its text into the input's aria-label. */
+.cbi-section.tasks-switch-card .cbi-value-title {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* Native checkbox redrawn as a switch. The form keeps its ordinary Flag
+ * semantics: same input, same change and save handlers. */
+.cbi-section.tasks-switch-card .cbi-checkbox > input[type="checkbox"] {
+	-webkit-appearance: none !important;
+	appearance: none !important;
+	position: relative;
+	display: block;
+	width: 2.6rem !important;
+	height: 1.5rem !important;
+	margin: 0 !important;
+	padding: 0;
+	border: 1px solid var(--tasks-border) !important;
+	border-radius: 999px;
+	background: var(--tasks-surface) !important;
+	background-image: none !important;
+	box-shadow: none !important;
+	cursor: pointer;
+	transition: background-color .18s ease, border-color .18s ease;
+}
+
+.cbi-section.tasks-switch-card .cbi-checkbox > input[type="checkbox"]::before {
+	content: '';
+	position: absolute;
+	top: 50%;
+	inset-inline-start: .16rem;
+	width: 1.12rem;
+	height: 1.12rem;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 1px 2px rgba(12, 18, 28, .35);
+	transform: translateY(-50%);
+	transition: inset-inline-start .18s ease;
+}
+
+.cbi-section.tasks-switch-card .cbi-checkbox > input[type="checkbox"]:checked {
+	border-color: var(--tasks-accent) !important;
+	background: var(--tasks-accent) !important;
+}
+
+.cbi-section.tasks-switch-card .cbi-checkbox > input[type="checkbox"]:checked::before {
+	inset-inline-start: calc(100% - 1.12rem - .16rem);
+}
+
+.cbi-section.tasks-switch-card .cbi-checkbox > input[type="checkbox"]:hover {
+	border-color: var(--tasks-accent) !important;
+}
+
+.cbi-section.tasks-switch-card .cbi-checkbox > input[type="checkbox"]:focus-visible {
+	outline: 2px solid var(--tasks-accent);
+	outline-offset: 2px;
+}
+
 /* Accent tick on every card heading. It gives the pages one recurring mark
  * without introducing a second colour or a themed image. */
 .cbi-section > h3::before {
@@ -282,7 +403,7 @@ body:has(.main-left) .cbi-value > .cbi-value-field > .cbi-checkbox > input[type=
 .tasks-panel-grid {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-	padding: .9rem var(--section-inset, 1rem) 1rem;
+	padding: .75rem var(--section-inset, 1rem) .3rem;
 }
 
 .tasks-panel-cell {
@@ -686,7 +807,7 @@ body:has(.main-left) .cbi-map > .cbi-section > .cbi-section-node {
 /* --- Generated cron entries --------------------------------------------- */
 
 .tasks-details {
-	padding: .25rem var(--section-inset, 1rem) 1rem;
+	padding: 0 var(--section-inset, 1rem) .75rem;
 }
 
 .tasks-details > summary {

@@ -73,8 +73,22 @@ function placeSwitcher()
 {
 	var node = mapRoot ? mapRoot.querySelector('#cbi-tasks-global') : null;
 	var card = node ? node.closest('.cbi-section') : null;
+	var input, title;
 
-	if (card && card.parentNode)
+	if (!card)
+		return;
+
+	/* Reduce the feature switch to one compact row. Saving and resetting
+	 * redraw the map contents, so this also runs again afterwards. */
+	card.classList.add('tasks-switch-card');
+
+	input = card.querySelector('input[type="checkbox"]');
+	title = card.querySelector('.cbi-value-title');
+
+	if (input && title && !input.hasAttribute('aria-label'))
+		input.setAttribute('aria-label', title.textContent.trim());
+
+	if (card.parentNode)
 		card.parentNode.insertBefore(switcherEl, card.nextSibling);
 }
 

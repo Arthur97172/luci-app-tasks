@@ -174,13 +174,27 @@ return view.extend({
 		 * redraws the map contents, which is why placeHint() also runs after
 		 * every save. */
 		var hint = E('div', { 'class': 'cbi-map-descr tasks-access-hint' },
-			_('Block internet access for selected devices outside their allowed time window. A blocked device can still reach the router itself. The rule is checked every minute; no cron syntax or shell command is needed.'));
+			_('Block internet access for selected devices outside their allowed time window. Start and end are inclusive; if both are equal the whole day is allowed. A blocked device can still reach the router itself. The rule is checked every minute; no cron syntax or shell command is needed.'));
 
 		function placeHint() {
 			var node = m.root ? m.root.querySelector('#cbi-tasks-access') : null;
 			var card = node ? node.closest('.cbi-section') : null;
+			var input, title;
 
-			if (card && card.parentNode === m.root)
+			if (!card)
+				return;
+
+			/* Reducing the switch card to one compact row also happens after
+			 * every save, because saving redraws the form contents. */
+			card.classList.add('tasks-switch-card');
+
+			input = card.querySelector('input[type="checkbox"]');
+			title = card.querySelector('.cbi-value-title');
+
+			if (input && title && !input.hasAttribute('aria-label'))
+				input.setAttribute('aria-label', title.textContent.trim());
+
+			if (card.parentNode === m.root)
 				m.root.insertBefore(hint, card.nextSibling);
 		}
 
@@ -203,7 +217,7 @@ return view.extend({
 		/* --- Global switch --------------------------------------------- */
 		var s = m.section(form.NamedSection, 'access', 'access',
 			_('Access control'),
-			_('When enabled, the devices below lose internet access outside their allowed window. Start and end are inclusive; if both are equal the whole day is allowed.'));
+			_('When disabled, the devices below are not restricted, but every rule is kept.'));
 
 		var o = s.option(form.Flag, 'enabled', _('Enable access control'));
 		o.rmempty = false;

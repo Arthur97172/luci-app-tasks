@@ -71,6 +71,27 @@ return view.extend({
 
 		updateSwitchWarn();
 
+		/* Reduce the feature switch card to one compact row. Saving and
+		 * resetting redraw the map contents, so this runs again afterwards. */
+		function markSwitchCard(root) {
+			var node = root ? root.querySelector('#cbi-tasks-startup_switch') : null;
+			var card = node ? node.closest('.cbi-section') : null;
+			var input, title;
+
+			if (!card)
+				return;
+
+			card.classList.add('tasks-switch-card');
+
+			input = card.querySelector('input[type="checkbox"]');
+			title = card.querySelector('.cbi-value-title');
+
+			if (input && title && !input.hasAttribute('aria-label'))
+				input.setAttribute('aria-label', title.textContent.trim());
+		}
+
+		this.markSwitchCard = markSwitchCard;
+
 		var s, o;
 
 		/* --- Feature switch --------------------------------------------- */
@@ -166,6 +187,8 @@ return view.extend({
 
 			return m.render();
 		}).then(function(formNode) {
+			markSwitchCard(formNode);
+
 			return E('div', {}, [
 				E('div', { 'class': 'tasks-note' }, [
 					E('span', { 'class': 'tasks-icon tasks-icon--info' }),
@@ -183,6 +206,7 @@ return view.extend({
 		var self = this;
 
 		return this.map.save().then(function() {
+			self.markSwitchCard(self.map.root);
 			self.updateSwitchWarn();
 		});
 	},
@@ -191,6 +215,7 @@ return view.extend({
 		var self = this;
 
 		return this.map.reset().then(function() {
+			self.markSwitchCard(self.map.root);
 			self.updateSwitchWarn();
 		});
 	},
